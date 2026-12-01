@@ -1,0 +1,87 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: commerce-services
+  description: Sample developer-owned microservices managed through DevHub
+spec:
+  owner: group:default/backend-developers
+  domain: internal-developer-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: payment-api
+  description: Sample Node.js Express payment service managed by DevHub
+  tags:
+    - nodejs
+    - express
+    - development
+  labels:
+    devhub.io/language: nodejs
+    devhub.io/environment: development
+  annotations:
+    github.com/project-slug: tharunadhithyaa/payment-api
+    backstage.io/kubernetes-id: payment-api
+    backstage.io/kubernetes-namespace: payment-api-dev
+  links:
+    - url: https://github.com/tharunadhithyaa/payment-api
+      title: GitHub Repository
+      icon: github
+spec:
+  type: service
+  lifecycle: development
+  owner: group:default/backend-developers
+  system: commerce-services
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: inventory-api
+  description: Sample Python FastAPI inventory service managed by DevHub
+  tags:
+    - python
+    - fastapi
+    - development
+  labels:
+    devhub.io/language: python
+    devhub.io/environment: development
+  annotations:
+    github.com/project-slug: tharunadhithyaa/inventory-api
+    backstage.io/kubernetes-id: inventory-api
+    backstage.io/kubernetes-namespace: inventory-api-dev
+  links:
+    - url: https://github.com/tharunadhithyaa/inventory-api
+      title: GitHub Repository
+      icon: github
+spec:
+  type: service
+  lifecycle: development
+  owner: group:default/backend-developers
+  system: commerce-services
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: customer-api
+  description: Sample Node.js Express customer profile service managed by DevHub
+  tags:
+    - nodejs
+    - express
+    - testing
+  labels:
+    devhub.io/language: nodejs
+    devhub.io/environment: testing
+  annotations:
+    github.com/project-slug: tharunadhithyaa/customer-api
+    backstage.io/kubernetes-id: customer-api
+    backstage.io/kubernetes-namespace: customer-api-testing
+  links:
+    - url: https://github.com/tharunadhithyaa/customer-api
+      title: GitHub Repository
+      icon: github
+spec:
+  type: service
+  lifecycle: testing
+  owner: group:default/backend-developers
+  system: commerce-services

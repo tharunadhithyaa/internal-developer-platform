@@ -1,0 +1,95 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: internal-developer-platform
+  description: Self-service developer portal, automation API, and GitOps platform domain
+spec:
+  owner: group:default/platform-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: devhub-platform
+  description: Core DevHub self-service IDP control plane
+spec:
+  owner: group:default/platform-team
+  domain: internal-developer-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: devhub-portal
+  description: Backstage developer portal UI and backend
+  tags:
+    - backstage
+    - typescript
+    - portal
+  annotations:
+    github.com/project-slug: tharunadhithyaa/internal-developer-platform
+  links:
+    - url: https://github.com/tharunadhithyaa/internal-developer-platform
+      title: GitHub Repository
+      icon: github
+spec:
+  type: website
+  lifecycle: development
+  owner: group:default/platform-team
+  system: devhub-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: devhub-automation-api
+  description: FastAPI service that validates provisioning requests and runs containerized Terraform
+  tags:
+    - python
+    - fastapi
+    - terraform
+  annotations:
+    github.com/project-slug: tharunadhithyaa/internal-developer-platform
+  links:
+    - url: https://github.com/tharunadhithyaa/internal-developer-platform
+      title: GitHub Repository
+      icon: github
+spec:
+  type: service
+  lifecycle: development
+  owner: group:default/platform-team
+  system: devhub-platform
+  providesApis:
+    - devhub-automation-rest-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: devhub-automation-rest-api
+  description: REST API contract for DevHub environment provisioning and lifecycle jobs
+spec:
+  type: openapi
+  lifecycle: development
+  owner: group:default/platform-team
+  system: devhub-platform
+  definition: |
+    openapi: "3.0.3"
+    info:
+      title: DevHub Automation API
+      version: 0.1.0
+    paths:
+      /health:
+        get:
+          summary: API health check
+          responses:
+            "200":
+              description: Healthy
+      /api/v1/environments:
+        get:
+          summary: List provisioned environments
+          responses:
+            "200":
+              description: Environment list
+        post:
+          summary: Request environment provisioning
+          responses:
+            "202":
+              description: Provisioning job queued
