@@ -3,43 +3,31 @@ import { HomePageWidgetBlueprint } from '@backstage/plugin-home-react/alpha';
 import { MarkdownContent } from '@backstage/core-components';
 
 const content = `
-## Welcome to Backstage! 👋
+## Welcome to DevHub
 
-Backstage is your developer portal — a single place to manage all your
-software, services, and documentation.
+DevHub is your self-service Internal Developer Platform — unifying software catalog discovery, golden-path scaffolding, Terraform infrastructure provisioning, GitOps delivery, and observability.
 
-### Quick Start
+### Core Workflows
 
-- **Explore the catalog** — Browse all your organization's software in
-  the [Software Catalog](/catalog)
-- **Create something new** — Use a [Software Template](/create) to
-  scaffold a new project in minutes
-- **Read the docs** — Find technical documentation for any service
-  right from its catalog page
+- **Explore the Catalog** — Browse services (\`payment-api\`, \`inventory-api\`, \`customer-api\`, \`devhub-portal\`, \`devhub-automation-api\`), APIs, and team ownership in the [Software Catalog](/catalog)
+- **Create Something New** — Scaffold a standardized Node.js or Python microservice from [Create Application](/create)
+- **Inspect Platform Docs** — View architecture and engineering documentation in [TechDocs](/docs)
+- **Portal Workspaces (Coming Next)** — Dedicated views for Infrastructure, Deployments (Argo CD), and Monitoring (Grafana)
 
-### Helpful Links
+### Platform Repositories
 
-- [Backstage Documentation](https://backstage.io/docs)
-- [Customizing Your Homepage](https://backstage.io/docs/getting-started/homepage)
-- [Adding Plugins](https://backstage.io/docs/plugins)
-- [Contributing](https://github.com/backstage/backstage/blob/master/CONTRIBUTING.md)
-
-### How to Edit This Card
-
-This widget is defined in \`packages/app/src/modules/home/homeModule.tsx\`.
-You can update the markdown content there to welcome your team with
-your own links and getting started tips.
-
-To remove this card entirely, delete the getting started widget and
-remove it from the home module's extensions array in this file.
+- [DevHub Portal & Automation Repo](https://github.com/tharunadhithyaa/internal-developer-platform)
+- [DevHub GitOps Config Repo](https://github.com/tharunadhithyaa/devhub-gitops-config)
+- [DevHub Platform System Entity](/catalog/default/system/devhub-platform)
 `;
 
 const gettingStartedWidget = HomePageWidgetBlueprint.make({
   name: 'getting-started',
   params: {
     name: 'GettingStarted',
-    title: 'Getting Started',
-    description: 'Tips and links to help you get started with Backstage',
+    title: 'Getting Started with DevHub',
+    description:
+      'Quick-start workflows and links for the DevHub Internal Developer Platform',
     components: async () => ({
       Content: () => <MarkdownContent content={content} />,
     }),

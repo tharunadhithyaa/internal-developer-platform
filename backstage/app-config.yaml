@@ -6,51 +6,49 @@ app:
   packages: all
 
   extensions:
-    # Default landing page configuration.
-    # The catalog is mounted at /catalog by default but is overridden here to
-    # serve as the root page. To switch to the Home page, comment out the
-    # catalog path override and uncomment the path override under page:home below.
+    # Landing page routing: Home is served at /, while Catalog is served at /catalog.
     - page:catalog:
         config:
-          path: /
+          path: /catalog
 
-    # Visit tracking records which pages users navigate to and is disabled by default.
-    # Enable it to populate the Most Visited and Recently Visited widgets on the Home page.
-    # Visit data is stored via UserSettings storage if available, otherwise browser localStorage.
-    # - api:home/visits: true
-    # - app-root-element:home/visit-listener: true
+    # Visit tracking populates Most Visited and Recently Visited on the Home page.
+    - api:home/visits: true
+    - app-root-element:home/visit-listener: true
     - home-page-widget:home/toolkit:
         config:
           tools:
-            - url: https://backstage.io/docs
-              label: Docs
+            - url: /catalog
+              label: Software Catalog
+              icon: catalog
+            - url: /create
+              label: Create App
+              icon: scaffolder
+            - url: /docs
+              label: TechDocs
               icon: docs
-            - url: https://github.com/backstage/backstage
-              label: GitHub
-              icon: github
-            - url: https://github.com/backstage/backstage/blob/master/CONTRIBUTING.md
-              label: Contributing
-              icon: docs
-            - url: https://backstage.io/plugins
-              label: Plugins Directory
-              icon: kind:component
-            - url: https://github.com/backstage/backstage/issues/new/choose
-              label: Submit New Issue
+            - url: http://localhost:3001
+              label: Grafana (:3001)
+              icon: dashboard
+            - url: https://localhost:8081
+              label: Argo CD (:8081)
+              icon: kind:system
+            - url: https://github.com/tharunadhithyaa/internal-developer-platform
+              label: DevHub Repo
               icon: github
     - home-page-widget:home/world-clock:
         config:
           clockConfigs:
-            - label: NYC
-              timeZone: America/New_York
+            - label: IST
+              timeZone: Asia/Kolkata
             - label: UTC
               timeZone: UTC
-            - label: STO
-              timeZone: Europe/Stockholm
-            - label: TYO
-              timeZone: Asia/Tokyo
+            - label: NYC
+              timeZone: America/New_York
+            - label: LON
+              timeZone: Europe/London
     - page:home:
         config:
-          # path: /
+          path: /
           defaultConfig:
             - component: HomePageSearchBar
               column: 0
@@ -60,38 +58,33 @@ app:
               deletable: false
             - component: GettingStarted
               column: 0
-              row: 1
-              width: 4
-              height: 11
-            - component: HomePageStarredEntities
-              column: 4
               row: 2
-              width: 4
-              height: 4
-            - component: HomePageRandomJoke
-              column: 8
-              row: 2
-              width: 4
-              height: 4
+              width: 5
+              height: 8
             - component: HomePageToolkit
-              column: 4
-              row: 6
-              width: 4
+              column: 5
+              row: 2
+              width: 7
               height: 3
+            - component: HomePageStarredEntities
+              column: 5
+              row: 5
+              width: 4
+              height: 5
             - component: HomePageWorldClock
-              column: 8
-              row: 6
-              width: 4
-              height: 3
+              column: 9
+              row: 5
+              width: 3
+              height: 5
             - component: HomePageMostVisited
-              column: 4
-              row: 9
-              width: 4
+              column: 0
+              row: 10
+              width: 6
               height: 4
             - component: HomePageRecentlyVisited
-              column: 8
-              row: 9
-              width: 4
+              column: 6
+              row: 10
+              width: 6
               height: 4
 
 organization:
