@@ -1,5 +1,5 @@
 app:
-  title: Scaffolded Backstage App
+  title: DevHub — Internal Developer Platform
   baseUrl: http://localhost:3000
 
   # Enable all packages by default, this will discover packages from packages/app/package.json
@@ -95,7 +95,7 @@ app:
               height: 4
 
 organization:
-  name: My Company
+  name: DevHub
 
 backend:
   # Used for enabling authentication, secret is shared by all backend plugins
@@ -224,5 +224,5 @@ permission:
 
 # see https://backstage.io/docs/ai/mcp-actions for more details
 mcpActions:
-  name: 'My Company Backstage' # defaults to "backstage"
+  name: 'DevHub' # defaults to "backstage"
   description: 'Tools for managing your software catalog, creating new services from templates, and exploring your developer portal' # optional

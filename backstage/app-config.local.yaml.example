@@ -1,0 +1,14 @@
+# Copy this file to `backstage/app-config.local.yaml` (gitignored via `*.local.yaml`).
+# Values are injected from the repo root `.env` by `scripts/start-backstage.sh`.
+
+backend:
+  database:
+    client: pg
+    pluginDivisionMode: schema
+    schemaPrefix: backstage_
+    connection:
+      host: ${POSTGRES_HOST}
+      port: ${POSTGRES_PORT}
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+      database: ${POSTGRES_DB}
