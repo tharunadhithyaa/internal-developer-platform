@@ -35,8 +35,11 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: User
 metadata:
-  name: tharun
+  name: tharunadhithyaa
   description: DevHub platform administrator
+  # Optional immutable ID annotation (recommended):
+  # annotations:
+  #   github.com/user-id: "<numeric-github-id>"
 spec:
   profile:
     displayName: Tharun Adhithyaa

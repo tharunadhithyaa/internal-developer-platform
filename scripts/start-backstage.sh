@@ -12,9 +12,10 @@ if [ ! -f "$ENV_FILE" ]; then
   exit 1
 fi
 
+# Strip Windows CRLF (\r) so editing `.env` in Windows editors never corrupts env values
 set -a
 # shellcheck disable=SC1090
-source "$ENV_FILE"
+source <(tr -d '\r' < "$ENV_FILE")
 set +a
 
 # Avoid sending placeholder values to external APIs before Week 3/5 setup
