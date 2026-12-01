@@ -48,8 +48,8 @@ See [docs/architecture.md](docs/architecture.md) for component contracts, cluste
 
 ## Repository Layout
 
-- `backstage/` — Developer portal (scaffolded in Week 2)
-- `templates/` — Standardized Node.js (Express) and Python (FastAPI) Scaffolder templates
+- `backstage/` — Backstage portal (`packages/{app,backend}` + `catalog/` DevHub entities)
+- `templates/` — Standardized Node.js (Express) & Python (FastAPI) Scaffolder template specs (`templates/README.md`)
 - `automation-api/` — FastAPI automation service (`routes/`, `services/`, `schemas/`, `security/`, `tests/`)
 - `terraform/` — Reusable Kubernetes modules (`namespace`, `resource-quota`, `service-account`, `network-policy`)
 - `kubernetes/` — Scoped RBAC manifests and platform K8s configs
@@ -61,6 +61,6 @@ See [docs/architecture.md](docs/architecture.md) for component contracts, cluste
 ## Milestone Progress
 
 - **Week 1 — Dev Environment & Repo Bootstrap:** Complete (`28/28` checks verified via `scripts/verify-week1.sh`)
-- **Week 2 — Backstage + PostgreSQL + Catalog Foundation:** Next (awaiting plan approval)
-- **Week 3 — GitHub OAuth + Portal Branding:** Upcoming
+- **Week 2 — Backstage + PostgreSQL + Catalog Foundation:** Complete (`Milestone 1` verified via `scripts/verify-week2.sh`)
+- **Week 3 — GitHub OAuth + Portal Branding:** Next (awaiting plan approval)
 - **Weeks 4–10 — Templates, GitHub Automation, FastAPI + Terraform, Argo CD GitOps, Monitoring, Hardening:** Upcoming

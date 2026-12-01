@@ -69,7 +69,26 @@ Inside both repositories on `/mnt/d`, `git config core.fileMode false` prevents 
 
 > **Note on PostgreSQL 18:** Official `postgres:18-alpine` images set `PGDATA=/var/lib/postgresql/18/docker` and declare `VOLUME /var/lib/postgresql`. `docker-compose.yml` mounts `devhub_postgres_data` directly at `/var/lib/postgresql` and limits container RAM to `512m`.
 
-## 5. Accessing Existing Argo CD & Grafana (`port-forward`)
+## 5. Running the Backstage Portal (`Week 2+`)
+
+1. Ensure `backstage/app-config.local.yaml` exists (ignored by Git):
+   ```bash
+   cp -n backstage/app-config.local.yaml.example backstage/app-config.local.yaml
+   ```
+2. Start PostgreSQL and launch Backstage (`app` on `:3000` and `backend` on `:7007`):
+   ```bash
+   cd /mnt/d/Project/DevHub/internal-developer-platform
+   docker compose up -d
+   bash scripts/start-backstage.sh
+   ```
+   Wait for **both** `Rspack compiled successfully` **and** `backstage info Plugin initialization complete` before opening `http://localhost:3000`.
+3. **Clean shutdown (WSL2 tip):** Always stop `start-backstage.sh` with `Ctrl+C` and wait for your bash prompt to return. Closing a WSL terminal directly can leave detached Node processes holding `:3000` or `:7007`.
+4. **Slow `/mnt/d` installs:** If running `yarn install` over WSL2 `/mnt/d`, throttle concurrency to prevent `9p` `ENOMEM`:
+   ```bash
+   UV_THREADPOOL_SIZE=1 YARN_TASK_POOL_MODE=async YARN_TASK_POOL_CONCURRENCY=1 NODE_OPTIONS="--max-old-space-size=3072" yarn install
+   ```
+
+## 6. Accessing Existing Argo CD & Grafana (`port-forward`)
 
 - **Argo CD UI / CLI:**
   ```bash
@@ -78,12 +97,13 @@ Inside both repositories on `/mnt/d`, `git config core.fileMode false` prevents 
   argocd login localhost:8081 --username admin --insecure
   ```
 - **Shared Grafana (`monitoring` namespace):**
+  *(Use local port `3001` instead of `3000` whenever Backstage is running on `:3000`.)*
   ```bash
-  kubectl port-forward svc/kube-prometheus-stack-grafana -n monitoring 3000:80
-  # Open http://localhost:3000 in your browser
+  kubectl port-forward svc/kube-prometheus-stack-grafana -n monitoring 3001:80
+  # Open http://localhost:3001 in your browser
   ```
 
-## 6. Screenshot Checkpoints (`docs/screenshots/`)
+## 7. Screenshot Checkpoints (`docs/screenshots/`)
 
 Save portfolio screenshots at the end of each milestone in `docs/screenshots/`:
 
@@ -91,9 +111,10 @@ Save portfolio screenshots at the end of each milestone in `docs/screenshots/`:
 |---|---|---|
 | **Week 1** | `01-week1-k3s-health.png` | `kubectl get nodes` (`draken Ready`) & `argocd`/`monitoring` pods running |
 | **Week 1** | `02-week1-argocd-auth.png` | `argocd account get-user-info` & `argocd app list` |
-| **Week 1** | `03-week1-grafana-ui.png` | Shared `monitoring` Grafana loaded via `localhost:3000` |
+| **Week 1** | `03-week1-grafana-ui.png` | Shared `monitoring` Grafana loaded via `localhost:3000`/`3001` |
 | **Week 1** | `04-week1-postgres-healthy.png` | `docker compose ps` showing `devhub-postgres` healthy |
-| **Week 2–3** | `05-backstage-catalog.png` | Backstage Software Catalog + GitHub OAuth sign-in |
+| **Week 2** | `05-backstage-catalog.png` | DevHub Software Catalog showing `payment-api`, `inventory-api`, `customer-api`, and `devhub-portal` |
+| **Week 3** | `05b-backstage-github-oauth.png` | Backstage GitHub OAuth sign-in + custom DevHub homepage |
 | **Week 4–5** | `06-scaffolder-template.png` | App creation wizard + auto-published GitHub repo |
 | **Week 6–7** | `07-terraform-provision.png` | FastAPI job response + Terraform-provisioned K3s namespace/quotas |
 | **Week 8–9** | `08-argocd-monitoring.png` | Argo CD synced app + DevHub Grafana dashboard + Backstage K8s tab |
