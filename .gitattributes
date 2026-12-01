@@ -1,0 +1,2 @@
+# Force LF line endings across Windows and WSL2 so shell scripts and Docker builds stay clean
+* text=auto eol=lf

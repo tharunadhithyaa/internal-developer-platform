@@ -1,0 +1,46 @@
+# Secrets and local environment overrides (never commit real credentials)
+.env
+.env.*
+!.env.example
+app-config.local.yaml
+*.pem
+*.key
+*kubeconfig*
+kubeconfig
+
+# Node.js / Backstage build & dependency artifacts
+node_modules/
+dist/
+dist-types/
+*.tsbuildinfo
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# Python / FastAPI virtual environments & test artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+*.egg-info/
+
+# Terraform local cache, state files, and sensitive variable files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+override.tf
+override.tf.json
+
+# Local data, logs, and OS files
+postgres_data/
+*.log
+.DS_Store
+Thumbs.db
