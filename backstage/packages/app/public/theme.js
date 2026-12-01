@@ -1,12 +1,20 @@
-// Applies a stored light or dark theme choice before the app loads, so that
-// the browser paints its default background in the right color scheme.
+// Applies a stored or system light/dark color scheme before the app loads,
+// preventing a flash of mismatched background while DevHub initializes.
 (function applyStoredColorScheme() {
   try {
-    const theme = window.localStorage.getItem('theme');
-    if (theme === 'light' || theme === 'dark') {
-      document.documentElement.style.colorScheme = theme;
+    document.documentElement.setAttribute('data-brand', 'devhub');
+    const stored = window.localStorage.getItem('theme');
+    if (stored === 'light' || stored === 'dark') {
+      document.documentElement.style.colorScheme = stored;
+      return;
+    }
+    if (
+      window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches
+    ) {
+      document.documentElement.style.colorScheme = 'dark';
     }
   } catch {
-    // localStorage can be unavailable, for example when storage is blocked
+    // localStorage or matchMedia can be unavailable in restricted contexts
   }
 })();

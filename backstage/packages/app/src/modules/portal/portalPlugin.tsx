@@ -1,3 +1,5 @@
+import { ReactNode } from 'react';
+import { ReactRouterV6PageRouter } from '@backstage/frontend-adapter-react-router-v6';
 import {
   createFrontendPlugin,
   createRouteRef,
@@ -11,6 +13,10 @@ export const infrastructureRouteRef = createRouteRef();
 export const deploymentsRouteRef = createRouteRef();
 export const monitoringRouteRef = createRouteRef();
 
+function withPageRouter(page: ReactNode) {
+  return <ReactRouterV6PageRouter>{page}</ReactRouterV6PageRouter>;
+}
+
 const infrastructurePage = PageBlueprint.make({
   name: 'infrastructure',
   params: {
@@ -19,9 +25,9 @@ const infrastructurePage = PageBlueprint.make({
     icon: <StorageIcon fontSize="inherit" />,
     routeRef: infrastructureRouteRef,
     loader: () =>
-      import('./components/InfrastructurePage').then(m => (
-        <m.InfrastructurePage />
-      )),
+      import('./components/InfrastructurePage').then(m =>
+        withPageRouter(<m.InfrastructurePage />),
+      ),
   },
 });
 
@@ -33,7 +39,9 @@ const deploymentsPage = PageBlueprint.make({
     icon: <LayersIcon fontSize="inherit" />,
     routeRef: deploymentsRouteRef,
     loader: () =>
-      import('./components/DeploymentsPage').then(m => <m.DeploymentsPage />),
+      import('./components/DeploymentsPage').then(m =>
+        withPageRouter(<m.DeploymentsPage />),
+      ),
   },
 });
 
@@ -45,7 +53,9 @@ const monitoringPage = PageBlueprint.make({
     icon: <TimelineIcon fontSize="inherit" />,
     routeRef: monitoringRouteRef,
     loader: () =>
-      import('./components/MonitoringPage').then(m => <m.MonitoringPage />),
+      import('./components/MonitoringPage').then(m =>
+        withPageRouter(<m.MonitoringPage />),
+      ),
   },
 });
 

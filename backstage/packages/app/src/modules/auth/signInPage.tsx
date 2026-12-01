@@ -1,5 +1,18 @@
+import type { SignInProviderConfig } from '@backstage/core-components';
 import { githubAuthApiRef } from '@backstage/core-plugin-api';
 import { SignInPageBlueprint } from '@backstage/plugin-app-react';
+
+const GITHUB_PROVIDER: SignInProviderConfig = {
+  id: 'github-auth-provider',
+  title: 'GitHub',
+  message: 'Sign in using your GitHub account',
+  apiRef: githubAuthApiRef,
+};
+
+const SIGN_IN_PROVIDERS: ('guest' | SignInProviderConfig)[] = [
+  GITHUB_PROVIDER,
+  'guest',
+];
 
 export const devhubSignInPage = SignInPageBlueprint.make({
   params: {
@@ -10,15 +23,7 @@ export const devhubSignInPage = SignInPageBlueprint.make({
           {...props}
           title="Sign in to DevHub"
           align="center"
-          providers={[
-            {
-              id: 'github-auth-provider',
-              title: 'GitHub',
-              message: 'Sign in using your GitHub account',
-              apiRef: githubAuthApiRef,
-            },
-            'guest',
-          ]}
+          providers={SIGN_IN_PROVIDERS}
         />
       );
     },

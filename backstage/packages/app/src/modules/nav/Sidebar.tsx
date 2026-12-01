@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import {
   Sidebar,
   SidebarDivider,
@@ -6,7 +7,10 @@ import {
   SidebarScrollWrapper,
   SidebarSpace,
 } from '@backstage/core-components';
-import { NavContentBlueprint } from '@backstage/plugin-app-react';
+import {
+  NavContentBlueprint,
+  NavContentNavItem,
+} from '@backstage/plugin-app-react';
 import { SidebarLogo } from './SidebarLogo';
 import MenuIcon from '@material-ui/icons/Menu';
 import SearchIcon from '@material-ui/icons/Search';
@@ -14,12 +18,15 @@ import { SidebarSearchModal } from '@backstage/plugin-search';
 import { UserSettingsSignInAvatar } from '@backstage/plugin-user-settings';
 import { NotificationsSidebarItem } from '@backstage/plugin-notifications';
 
+function NavSidebarItem({ icon, href, title }: NavContentNavItem) {
+  const renderIcon = useCallback(() => icon, [icon]);
+  return <SidebarItem icon={renderIcon} to={href} text={title} />;
+}
+
 export const SidebarContent = NavContentBlueprint.make({
   params: {
     component: ({ navItems }) => {
-      const nav = navItems.withComponent(item => (
-        <SidebarItem icon={() => item.icon} to={item.href} text={item.title} />
-      ));
+      const nav = navItems.withComponent(NavSidebarItem);
 
       // Skipped items
       nav.take('page:search'); // Using search modal instead
