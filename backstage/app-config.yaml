@@ -186,23 +186,27 @@ catalog:
     entityFilename: catalog-info.yaml
     pullRequestBranchName: backstage-integration
   rules:
-    - allow: [Component, System, API, Resource, Location]
+    - allow: [Domain, Component, System, API, Resource, Location]
   locations:
-    # Local example data, file locations are relative to the backend process, typically `packages/backend`
+    # DevHub core platform domain, system, portal, and automation API
     - type: file
-      target: ../../examples/entities.yaml
+      target: ../../catalog/devhub-system.yaml
 
-    # Local example template
+    # DevHub sample microservices (payment-api, inventory-api, customer-api)
+    - type: file
+      target: ../../catalog/sample-apps.yaml
+
+    # DevHub teams and personas
+    - type: file
+      target: ../../catalog/org.yaml
+      rules:
+        - allow: [User, Group]
+
+    # Example Scaffolder template kept temporarily until Week 4 replaces it
     - type: file
       target: ../../examples/template/template.yaml
       rules:
         - allow: [Template]
-
-    # Local example organizational data
-    - type: file
-      target: ../../examples/org.yaml
-      rules:
-        - allow: [User, Group]
 
     ## Uncomment these lines to add more example data
     # - type: url
