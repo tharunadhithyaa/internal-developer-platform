@@ -12,7 +12,7 @@ DevHub is your self-service Internal Developer Platform — unifying software ca
 - **Explore the Catalog** — Browse services (\`payment-api\`, \`inventory-api\`, \`customer-api\`, \`devhub-portal\`, \`devhub-automation-api\`), APIs, and team ownership in the [Software Catalog](/catalog)
 - **Create Something New** — Scaffold a standardized Node.js or Python microservice from [Create Application](/create)
 - **Inspect Platform Docs** — View architecture and engineering documentation in [TechDocs](/docs)
-- **Portal Workspaces (Coming Next)** — Dedicated views for Infrastructure, Deployments (Argo CD), and Monitoring (Grafana)
+- **Portal Workspaces** — Dedicated views for [Infrastructure](/infrastructure), [Deployments (Argo CD)](/deployments), and [Monitoring (Grafana)](/monitoring)
 
 ### Platform Repositories
 

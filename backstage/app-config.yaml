@@ -26,15 +26,15 @@ app:
             - url: /docs
               label: TechDocs
               icon: docs
-            - url: http://localhost:3001
-              label: Grafana (:3001)
-              icon: dashboard
-            - url: https://localhost:8081
-              label: Argo CD (:8081)
+            - url: /infrastructure
+              label: Infrastructure
+              icon: kind:resource
+            - url: /deployments
+              label: Deployments
               icon: kind:system
-            - url: https://github.com/tharunadhithyaa/internal-developer-platform
-              label: DevHub Repo
-              icon: github
+            - url: /monitoring
+              label: Monitoring
+              icon: dashboard
     - home-page-widget:home/world-clock:
         config:
           clockConfigs:
