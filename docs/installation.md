@@ -1,0 +1,99 @@
+# DevHub Installation & Local Setup Guide
+
+## 1. Hardware & OS Baseline
+
+- **Host:** Windows 11 (16 GB RAM), WSL2 (`2.7.12.0`), Ubuntu `26.04 LTS`
+- **Workspace root:** `D:\Project\DevHub` (`/mnt/d/Project/DevHub` inside WSL2)
+- **Docker storage:** `D:\Docker\DockerDesktopWSL`
+
+## 2. Verified Pinned Tool Versions
+
+| Tool | Version | Purpose |
+|---|---|---|
+| Node.js / Yarn | `v24.18.0` / `4.19.0` (Corepack `0.35.0`) | Backstage portal (`^24.15.0`, Yarn `>=4.4.1`) |
+| Python | `3.14.4` + `python3.14-venv` + `pip 25.1.1` | FastAPI automation API & template tests |
+| Build tools | `gcc 15.2.0`, `GNU Make 4.4.1`, `jq 1.8.1` | Native Node/Python builds & JSON scripts |
+| Docker / Compose | `29.8.0` / `v5.5.1` | Postgres 18 & containerized Terraform |
+| Terraform image | `hashicorp/terraform:1.17.2` | Isolated non-root Terraform runner |
+| PostgreSQL image | `postgres:18-alpine` | Backstage metadata database |
+| Git / GitHub CLI | `2.53.0` / `gh 2.106.0` | Dual-repo workflows & GitHub auth |
+| Kubernetes / Argo CD | K3s `v1.28.11+k3s1`, `kubectl v1.36.1`, `argocd v3.5.1` | Existing local cluster & GitOps engine |
+
+## 3. WSL2 Tuning & Known Gotchas Solved
+
+### A. Memory Cap (`.wslconfig`) for 16 GB RAM
+To prevent WSL2 page caching from exhausting host RAM alongside K3s + Backstage, `%USERPROFILE%\.wslconfig` caps the VM:
+
+```ini
+[wsl2]
+memory=8GB
+swap=4GB
+
+[experimental]
+autoMemoryReclaim=gradual
+```
+
+Apply changes in Windows PowerShell by quitting Docker Desktop first, running `wsl --shutdown`, then reopening Docker Desktop and Ubuntu.
+
+### B. Avoiding the `/Docker/host` `/proc/mounts` Crash in K3s
+When Docker Desktop is installed under a Windows username containing a space (for example `C:\Users\Tharun Adhithyaa\...`), its `/Docker/host` 9p mount leaves an unescaped space in `/proc/mounts` options. Kubelet fails `ContainerManager` startup with `wrong number of fields (expected 6, got 7)`.
+
+1. Protect `k3s.service` across reboots via `/etc/systemd/system/k3s.service.d/10-umount-docker-host.conf`:
+   ```ini
+   [Service]
+   ExecStartPre=-/usr/bin/umount -l /Docker/host
+   ```
+2. Keep Docker Hub credential lookup working without `/Docker/host` by symlinking `docker-credential-desktop.exe` from `/mnt/c`:
+   ```bash
+   sudo ln -sf "/mnt/c/Users/Tharun Adhithyaa/AppData/Local/Programs/DockerDesktop/resources/bin/docker-credential-desktop.exe" /usr/local/bin/docker-credential-desktop.exe
+   ```
+
+### C. NTFS `/mnt/d` Git File-Mode Setting
+Inside both repositories on `/mnt/d`, `git config core.fileMode false` prevents Windows NTFS permission bits from creating noisy diffs, and `.gitattributes` enforces LF line endings (`* text=auto eol=lf`).
+
+## 4. Local Database Setup (PostgreSQL 18)
+
+1. Copy the template and set a real local password (and custom port such as `5433` if Windows already binds `5432`):
+   ```bash
+   cd /mnt/d/Project/DevHub/internal-developer-platform
+   cp .env.example .env
+   ```
+2. Edit `.env` locally (never commit `.env` or share it):
+   - Set `POSTGRES_PASSWORD` to your chosen local password.
+   - Set `POSTGRES_PORT=5433` if port `5432` is occupied/reserved on Windows.
+3. Start and verify PostgreSQL:
+   ```bash
+   docker compose up -d
+   docker compose ps
+   ```
+
+> **Note on PostgreSQL 18:** Official `postgres:18-alpine` images set `PGDATA=/var/lib/postgresql/18/docker` and declare `VOLUME /var/lib/postgresql`. `docker-compose.yml` mounts `devhub_postgres_data` directly at `/var/lib/postgresql` and limits container RAM to `512m`.
+
+## 5. Accessing Existing Argo CD & Grafana (`port-forward`)
+
+- **Argo CD UI / CLI:**
+  ```bash
+  kubectl port-forward svc/argocd-server -n argocd 8081:443
+  # In a second terminal:
+  argocd login localhost:8081 --username admin --insecure
+  ```
+- **Shared Grafana (`monitoring` namespace):**
+  ```bash
+  kubectl port-forward svc/kube-prometheus-stack-grafana -n monitoring 3000:80
+  # Open http://localhost:3000 in your browser
+  ```
+
+## 6. Screenshot Checkpoints (`docs/screenshots/`)
+
+Save portfolio screenshots at the end of each milestone in `docs/screenshots/`:
+
+| Milestone | Screenshot File | What to Capture |
+|---|---|---|
+| **Week 1** | `01-week1-k3s-health.png` | `kubectl get nodes` (`draken Ready`) & `argocd`/`monitoring` pods running |
+| **Week 1** | `02-week1-argocd-auth.png` | `argocd account get-user-info` & `argocd app list` |
+| **Week 1** | `03-week1-grafana-ui.png` | Shared `monitoring` Grafana loaded via `localhost:3000` |
+| **Week 1** | `04-week1-postgres-healthy.png` | `docker compose ps` showing `devhub-postgres` healthy |
+| **Week 2–3** | `05-backstage-catalog.png` | Backstage Software Catalog + GitHub OAuth sign-in |
+| **Week 4–5** | `06-scaffolder-template.png` | App creation wizard + auto-published GitHub repo |
+| **Week 6–7** | `07-terraform-provision.png` | FastAPI job response + Terraform-provisioned K3s namespace/quotas |
+| **Week 8–9** | `08-argocd-monitoring.png` | Argo CD synced app + DevHub Grafana dashboard + Backstage K8s tab |

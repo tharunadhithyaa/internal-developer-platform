@@ -2,20 +2,65 @@
 
 > **One portal. Every developer. Automated infrastructure.**
 
-DevHub is a local, cloud-free Internal Developer Platform built with Backstage, FastAPI, containerized Terraform, Argo CD, Prometheus, Grafana, and K3s.
+DevHub is a local, cloud-free portfolio Internal Developer Platform (IDP) that turns manual DevOps setup into a guardrailed self-service workflow: pick an approved template in **Backstage**, validate and provision an isolated Kubernetes environment via **FastAPI + containerized Terraform**, deploy via **Argo CD GitOps**, and monitor health through **Prometheus + Grafana**.
 
-## Repository Structure
+## Architecture at a Glance
 
-- `backstage/` — Developer portal (Software Catalog, Scaffolder, K8s & monitoring views)
-- `templates/` — Standardized Node.js (Express) and Python (FastAPI) app templates
-- `automation-api/` — FastAPI service validating environment requests and running containerized Terraform
+```text
+Developer
+   │
+   ▼
+Backstage Portal (Catalog + Scaffolder + K8s plugin)
+   │
+   ├──► Node.js / Python Templates ──► GitHub Repo (generated app)
+   │                                         │
+   │                                         ▼
+   │                                 devhub-gitops-config
+   │                                         │
+   │                                         ▼
+   │                                      Argo CD ──► K3s workloads
+   │
+   └──► FastAPI Automation API ──► Terraform (Docker) ──► K3s:
+                                      Namespace, ResourceQuota, LimitRange,
+                                      ServiceAccount, NetworkPolicy
+
+Prometheus (monitoring) ──► Grafana ──► Dashboards linked from Backstage
+```
+
+See [docs/architecture.md](docs/architecture.md) for component contracts, cluster isolation rules, and security boundaries.
+
+## Quick Start & Documentation
+
+- **[Architecture & Isolation Rules](docs/architecture.md)** — Component contracts, security guardrails, and shared cluster boundaries.
+- **[Local Installation & Troubleshooting Guide](docs/installation.md)** — Pinned versions, `.wslconfig` tuning, `.env` setup, PostgreSQL 18 Compose, `port-forward` commands, and screenshot checkpoints.
+- **Verification script:** Run `bash scripts/verify-week1.sh` inside WSL2 Ubuntu from the repo root.
+
+## Pinned Baseline Stack
+
+| Component | Pinned Version | Role |
+|---|---|---|
+| Kubernetes | K3s `v1.28.11+k3s1` | Existing single-node local cluster (`draken`) |
+| Portal Runtime | Node.js `v24.18.0` + Yarn `4.19.0` | Backstage portal & templates |
+| Portal Database | `postgres:18-alpine` | Backstage metadata & catalog persistence |
+| Automation API | Python `3.14.4` (FastAPI + Pydantic) | Validated provisioning API |
+| IaC Runner | `hashicorp/terraform:1.17.2` | Containerized Terraform execution |
+| GitOps & Monitoring | Argo CD `v3.5.1` · `kube-prometheus-stack` | Reused shared cluster stack (`argocd` & `monitoring` namespaces) |
+
+## Repository Layout
+
+- `backstage/` — Developer portal (scaffolded in Week 2)
+- `templates/` — Standardized Node.js (Express) and Python (FastAPI) Scaffolder templates
+- `automation-api/` — FastAPI automation service (`routes/`, `services/`, `schemas/`, `security/`, `tests/`)
 - `terraform/` — Reusable Kubernetes modules (`namespace`, `resource-quota`, `service-account`, `network-policy`)
-- `kubernetes/` — Platform RBAC and deployment manifests
-- `monitoring/` — Additive `devhub-*` Prometheus `ServiceMonitor` and Grafana dashboard configs
-- `scripts/` — Local environment verification and helper scripts
+- `kubernetes/` — Scoped RBAC manifests and platform K8s configs
+- `monitoring/` — Additive `devhub-*` Prometheus `ServiceMonitor` and Grafana dashboard ConfigMaps
+- `scripts/` — Environment and milestone verification scripts
 - `tests/` — Integration and end-to-end verification tests
-- `docs/` — Architecture, installation, and user guides
+- `docs/` — Architecture, installation, user guides, and milestone screenshots
 
-## Status
+## Milestone Progress
 
-Currently in **Week 1** (Environment setup & repository bootstrap). Detailed setup and architecture docs will be added by Day 7.
+- **Week 1 — Dev Environment & Repo Bootstrap:** Complete (`28/28` checks verified via `scripts/verify-week1.sh`)
+- **Week 2 — Backstage + PostgreSQL + Catalog Foundation:** Next (awaiting plan approval)
+- **Week 3 — GitHub OAuth + Portal Branding:** Upcoming
+- **Weeks 4–10 — Templates, GitHub Automation, FastAPI + Terraform, Argo CD GitOps, Monitoring, Hardening:** Upcoming
