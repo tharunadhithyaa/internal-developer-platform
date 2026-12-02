@@ -173,13 +173,17 @@ auth:
 
 scaffolder:
   # see https://backstage.io/docs/features/software-templates/configuration for software template options
+  defaultAuthor:
+    name: DevHub Scaffolder
+    email: devhub-scaffolder@users.noreply.github.com
+  defaultCommitMessage: 'chore(scaffold): bootstrap service from DevHub template'
 
 catalog:
   import:
     entityFilename: catalog-info.yaml
     pullRequestBranchName: backstage-integration
   rules:
-    - allow: [Domain, Component, System, API, Resource, Location]
+    - allow: [Domain, Component, System, API, Resource, Location, Template]
   locations:
     # DevHub core platform domain, system, portal, and automation API
     - type: file
@@ -195,11 +199,7 @@ catalog:
       rules:
         - allow: [User, Group]
 
-    # Example Scaffolder template kept temporarily until Week 4 replaces it
-    - type: file
-      target: ../../examples/template/template.yaml
-      rules:
-        - allow: [Template]
+    # Week 4 Golden-Path templates (registered on Day 2 & Day 3)
 
     ## Uncomment these lines to add more example data
     # - type: url
