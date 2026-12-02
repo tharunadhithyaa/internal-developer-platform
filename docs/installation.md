@@ -81,12 +81,21 @@ Inside both repositories on `/mnt/d`, `git config core.fileMode false` prevents 
    docker compose up -d
    bash scripts/start-backstage.sh
    ```
-   Wait for **both** `Rspack compiled successfully` **and** `backstage info Plugin initialization complete` before opening `http://localhost:3000`.
+   `scripts/start-backstage.sh` automatically checks PostgreSQL reachability (`POSTGRES_HOST:POSTGRES_PORT`) and ensures ports `3000` and `7007` are free before booting. Wait until `http://localhost:7007/.backstage/health/v1/readiness` returns `{"status":"ok"}` (`~60–90s` after Rspack compiles) before signing in at `http://localhost:3000`.
 3. **Clean shutdown (WSL2 tip):** Always stop `start-backstage.sh` with `Ctrl+C` and wait for your bash prompt to return. Closing a WSL terminal directly can leave detached Node processes holding `:3000` or `:7007`.
 4. **Slow `/mnt/d` installs:** If running `yarn install` over WSL2 `/mnt/d`, throttle concurrency to prevent `9p` `ENOMEM`:
    ```bash
    UV_THREADPOOL_SIZE=1 YARN_TASK_POOL_MODE=async YARN_TASK_POOL_CONCURRENCY=1 NODE_OPTIONS="--max-old-space-size=3072" yarn install
    ```
+
+### GitHub OAuth App Setup (Week 3)
+
+1. Open GitHub **Settings → Developer settings → OAuth Apps → New OAuth App** (`DevHub Local Portal`):
+   - **Homepage URL:** `http://localhost:3000`
+   - **Authorization callback URL:** `http://localhost:7007/api/auth/github/handler/frame`
+2. Store the generated **Client ID** (`20` chars, e.g. `Ov23li...`) and **Client Secret** in root `.env` (`AUTH_GITHUB_CLIENT_ID` and `AUTH_GITHUB_CLIENT_SECRET`, gitignored).
+3. Ensure `backstage/catalog/org.yaml` matches your GitHub username (`tharunadhithyaa`) so Backstage's `userIdMatchingUserEntityAnnotation` / `usernameMatchingUserEntityName` resolvers map your OAuth identity cleanly.
+4. Run `bash scripts/verify-week3.sh` while Backstage is running (`32/32` checks) and capture `docs/screenshots/05b-backstage-github-oauth.png`.
 
 ## 6. Accessing Existing Argo CD & Grafana (`port-forward`)
 

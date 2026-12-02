@@ -32,8 +32,9 @@ See [docs/architecture.md](docs/architecture.md) for component contracts, cluste
 ## Quick Start & Documentation
 
 - **[Architecture & Isolation Rules](docs/architecture.md)** — Component contracts, security guardrails, and shared cluster boundaries.
-- **[Local Installation & Troubleshooting Guide](docs/installation.md)** — Pinned versions, `.wslconfig` tuning, `.env` setup, PostgreSQL 18 Compose, `port-forward` commands, and screenshot checkpoints.
-- **Verification script:** Run `bash scripts/verify-week1.sh` inside WSL2 Ubuntu from the repo root.
+- **[Local Installation & Troubleshooting Guide](docs/installation.md)** — Pinned versions, `.wslconfig` tuning, `.env` setup, GitHub OAuth setup, PostgreSQL 18 Compose, `port-forward` commands, and screenshot checkpoints.
+- **[Portal User Guide](docs/user-guide.md)** — Signing in with GitHub OAuth, navigating all 7 Module 1 portal workspaces, and troubleshooting tips.
+- **Verification scripts:** Run `bash scripts/verify-week1.sh`, `bash scripts/verify-week2.sh`, or `bash scripts/verify-week3.sh` inside WSL2 Ubuntu from the repo root.
 
 ## Pinned Baseline Stack
 
@@ -60,7 +61,7 @@ See [docs/architecture.md](docs/architecture.md) for component contracts, cluste
 
 ## Milestone Progress
 
-- **Week 1 — Dev Environment & Repo Bootstrap:** Complete (`28/28` checks verified via `scripts/verify-week1.sh`)
-- **Week 2 — Backstage + PostgreSQL + Catalog Foundation:** Complete (`Milestone 1` verified via `scripts/verify-week2.sh`)
-- **Week 3 — GitHub OAuth + Portal Branding:** Next (awaiting plan approval)
-- **Weeks 4–10 — Templates, GitHub Automation, FastAPI + Terraform, Argo CD GitOps, Monitoring, Hardening:** Upcoming
+- **Week 1 — Dev Environment & Repo Bootstrap:** Complete (`28/28` checks verified via `scripts/verify-week1.sh`, tagged `v0.1.0-week1`)
+- **Week 2 — Backstage + PostgreSQL + Catalog Foundation:** Complete (`31/31` checks verified via `scripts/verify-week2.sh`, tagged `v0.2.0-week2`)
+- **Week 3 — GitHub OAuth + Portal Branding:** Complete (`32/32` checks verified via `scripts/verify-week3.sh`, tagged `v0.3.0-week3`)
+- **Weeks 4–10 — Templates, GitHub Automation, FastAPI + Terraform, Argo CD GitOps, Monitoring, Hardening:** Next (`Week 4` golden-path Scaffolder templates)
