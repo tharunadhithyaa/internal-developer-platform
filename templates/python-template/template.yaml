@@ -47,6 +47,9 @@ spec:
               - postgres
           ui:autofocus: true
           ui:placeholder: e.g. catalog-worker
+          ui:help: >-
+            Must be 3-30 lowercase letters, digits, or hyphens (start and end
+            alphanumeric). Reserved cluster/platform names are blocked.
 
         description:
           title: Description
@@ -54,13 +57,16 @@ spec:
           description: Short summary of what this microservice provides (10-200 characters).
           minLength: 10
           maxLength: 200
+          pattern: '\S'
           ui:placeholder: Processes async catalog enrichment jobs over FastAPI.
+          ui:help: Provide 10-200 non-whitespace characters describing the service.
 
         owner:
           title: Owning Team
           type: string
           description: Team or user responsible for this microservice in the DevHub Catalog.
           default: group:default/backend-developers
+          pattern: '^(group|user):[a-z0-9-]+/[a-z0-9][a-z0-9._-]*$'
           ui:field: OwnerPicker
           ui:options:
             catalogFilter:
@@ -108,12 +114,14 @@ spec:
           title: GitHub Repository
           type: string
           description: Destination repository under your GitHub account.
+          pattern: '^github\.com(?=.*[?&]owner=tharunadhithyaa(?:&|$))(?=.*[?&]repo=[a-z][a-z0-9-]{1,28}[a-z0-9](?:&|$))\?.*$'
           ui:field: RepoUrlPicker
           ui:options:
             allowedHosts:
               - github.com
             allowedOwners:
               - tharunadhithyaa
+          ui:help: Restricted to github.com/tharunadhithyaa with a lowercase DNS-safe repository name (3-30 chars).
 
         repoVisibility:
           title: Repository Visibility
