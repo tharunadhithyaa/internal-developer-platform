@@ -1,0 +1,10 @@
+node_modules/
+.git/
+.github/
+kubernetes/
+tests/
+coverage/
+npm-debug.log*
+.env*
+README.md
+catalog-info.yaml

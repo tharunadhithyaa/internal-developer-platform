@@ -200,6 +200,10 @@ catalog:
         - allow: [User, Group]
 
     # Week 4 Golden-Path templates (registered on Day 2 & Day 3)
+    - type: file
+      target: ../../../templates/nodejs-template/template.yaml
+      rules:
+        - allow: [Template]
 
     ## Uncomment these lines to add more example data
     # - type: url

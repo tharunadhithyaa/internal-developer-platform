@@ -1,0 +1,23 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.name }}
+  description: ${{ values.description | dump }}
+  annotations:
+    github.com/project-slug: ${{ values.repoSlug }}
+    backstage.io/kubernetes-id: ${{ values.name }}
+    backstage.io/kubernetes-namespace: ${{ values.kubernetesNamespace }}
+    devhub.io/language: nodejs
+    devhub.io/environment: ${{ values.environment }}
+    devhub.io/database-required: "${{ values.databaseRequired }}"
+    devhub.io/monitoring-enabled: "${{ values.monitoringEnabled }}"
+  tags:
+    - nodejs
+    - express
+    - microservice
+    - ${{ values.environment }}
+spec:
+  type: service
+  lifecycle: experimental
+  owner: ${{ values.owner }}
+  system: devhub-platform
