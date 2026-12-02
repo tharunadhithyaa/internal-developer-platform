@@ -9,7 +9,7 @@ const GITHUB_PROVIDER: SignInProviderConfig = {
   apiRef: githubAuthApiRef,
 };
 
-const SIGN_IN_PROVIDERS: ('guest' | SignInProviderConfig)[] = [
+export const SIGN_IN_PROVIDERS: ('guest' | SignInProviderConfig)[] = [
   GITHUB_PROVIDER,
   'guest',
 ];

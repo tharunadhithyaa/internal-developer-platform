@@ -21,7 +21,11 @@ DevHub is your self-service Internal Developer Platform — unifying software ca
 - [DevHub Platform System Entity](/catalog/default/system/devhub-platform)
 `;
 
-const gettingStartedWidget = HomePageWidgetBlueprint.make({
+export function DevHubGettingStartedContent() {
+  return <MarkdownContent content={content} />;
+}
+
+export const gettingStartedWidget = HomePageWidgetBlueprint.make({
   name: 'getting-started',
   params: {
     name: 'GettingStarted',
@@ -29,7 +33,7 @@ const gettingStartedWidget = HomePageWidgetBlueprint.make({
     description:
       'Quick-start workflows and links for the DevHub Internal Developer Platform',
     components: async () => ({
-      Content: () => <MarkdownContent content={content} />,
+      Content: DevHubGettingStartedContent,
     }),
   },
 });
