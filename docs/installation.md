@@ -97,6 +97,26 @@ Inside both repositories on `/mnt/d`, `git config core.fileMode false` prevents 
 3. Ensure `backstage/catalog/org.yaml` matches your GitHub username (`tharunadhithyaa`) so Backstage's `userIdMatchingUserEntityAnnotation` / `usernameMatchingUserEntityName` resolvers map your OAuth identity cleanly.
 4. Run `bash scripts/verify-week3.sh` while Backstage is running (`32/32` checks) and capture `docs/screenshots/05b-backstage-github-oauth.png`.
 
+### Scaffolder GitHub Integration & Template Validation (Week 4)
+
+1. Generate a GitHub Personal Access Token (classic) with **`repo`** and **`workflow`** scopes (the `workflow` scope is required so `publish:github` can push `.github/workflows/ci.yaml`).
+2. Save `GITHUB_TOKEN=<your_token>` in root `.env` (gitignored).
+3. Verify the token safely without echoing it (`HTTP 200` and `repo, workflow` scopes):
+   ```bash
+   python3 - <<'PY'
+   import json, pathlib, urllib.request
+   tok = dict(l.split("=", 1) for l in pathlib.Path(".env").read_text().splitlines() if "=" in l and not l.lstrip().startswith("#"))["GITHUB_TOKEN"].strip()
+   req = urllib.request.Request("https://api.github.com/user", headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"})
+   with urllib.request.urlopen(req, timeout=10) as r:
+       print("HTTP:", r.status, "login:", json.loads(r.read().decode()).get("login"), "scopes:", r.headers.get("x-oauth-scopes"))
+   PY
+   ```
+4. Validate both Golden-Path templates and run the live Week 4 gate (`47/47` default checks or `49/49` with `--with-smoke`):
+   ```bash
+   node scripts/validate-templates.mjs
+   bash scripts/verify-week4.sh --with-smoke
+   ```
+
 ## 6. Accessing Existing Argo CD & Grafana (`port-forward`)
 
 - **Argo CD UI / CLI:**
@@ -124,6 +144,6 @@ Save portfolio screenshots at the end of each milestone in `docs/screenshots/`:
 | **Week 1** | `04-week1-postgres-healthy.png` | `docker compose ps` showing `devhub-postgres` healthy |
 | **Week 2** | `05-backstage-catalog.png` | DevHub Software Catalog showing `payment-api`, `inventory-api`, `customer-api`, and `devhub-portal` |
 | **Week 3** | `05b-backstage-github-oauth.png` | Backstage GitHub OAuth sign-in + custom DevHub homepage |
-| **Week 4–5** | `06-scaffolder-template.png` | App creation wizard + auto-published GitHub repo |
+| **Week 4** | `06-scaffolder-template.png` | Scaffolder `/create` wizard & auto-published GitHub repository |
 | **Week 6–7** | `07-terraform-provision.png` | FastAPI job response + Terraform-provisioned K3s namespace/quotas |
 | **Week 8–9** | `08-argocd-monitoring.png` | Argo CD synced app + DevHub Grafana dashboard + Backstage K8s tab |
