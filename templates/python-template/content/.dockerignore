@@ -1,0 +1,12 @@
+.git/
+.github/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+kubernetes/
+tests/
+.coverage
+.env*
+README.md
+catalog-info.yaml

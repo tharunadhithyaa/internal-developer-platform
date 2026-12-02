@@ -1,0 +1,5 @@
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+{% if values.monitoringEnabled %}
+prometheus-client>=0.21.0,<1.0.0
+{% endif %}

@@ -205,6 +205,11 @@ catalog:
       rules:
         - allow: [Template]
 
+    - type: file
+      target: ../../../templates/python-template/template.yaml
+      rules:
+        - allow: [Template]
+
     ## Uncomment these lines to add more example data
     # - type: url
     #   target: https://github.com/backstage/backstage/blob/master/packages/catalog-model/examples/all.yaml

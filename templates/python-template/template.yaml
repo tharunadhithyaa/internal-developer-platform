@@ -1,0 +1,188 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: python-fastapi-microservice
+  title: Python Microservice (FastAPI)
+  description: >-
+    Golden-path Python 3.12 FastAPI microservice with /health, optional
+    Prometheus /metrics, pytest unit tests, non-root Dockerfile, Kubernetes
+    manifests, GitHub Actions CI, and automatic Backstage Catalog registration.
+  tags:
+    - python
+    - fastapi
+    - golden-path
+    - recommended
+spec:
+  owner: group:default/platform-engineering
+  type: service
+
+  parameters:
+    - title: Service Details
+      required:
+        - name
+        - description
+        - owner
+        - environment
+      properties:
+        name:
+          title: Service Name
+          type: string
+          description: >-
+            Lowercase DNS label (3-30 chars, lowercase letters, digits, hyphens).
+            Cluster and platform reserved names are rejected.
+          minLength: 3
+          maxLength: 30
+          pattern: '^[a-z][a-z0-9-]{1,28}[a-z0-9]$'
+          not:
+            enum:
+              - default
+              - kube-system
+              - kube-public
+              - kube-node-lease
+              - argocd
+              - monitoring
+              - civicpulse
+              - devhub
+              - traefik
+              - postgres
+          ui:autofocus: true
+          ui:placeholder: e.g. catalog-worker
+
+        description:
+          title: Description
+          type: string
+          description: Short summary of what this microservice provides (10-200 characters).
+          minLength: 10
+          maxLength: 200
+          ui:placeholder: Processes async catalog enrichment jobs over FastAPI.
+
+        owner:
+          title: Owning Team
+          type: string
+          description: Team or user responsible for this microservice in the DevHub Catalog.
+          default: group:default/backend-developers
+          ui:field: OwnerPicker
+          ui:options:
+            catalogFilter:
+              kind:
+                - Group
+                - User
+            allowArbitraryValues: false
+
+        environment:
+          title: Target Environment
+          type: string
+          description: Initial deployment environment and Kubernetes namespace suffix.
+          default: development
+          enum:
+            - development
+            - testing
+          enumNames:
+            - Development (<service>-dev)
+            - Testing (<service>-testing)
+
+    - title: Platform Capabilities
+      properties:
+        databaseRequired:
+          title: PostgreSQL Database Needed
+          type: boolean
+          default: false
+          description: >-
+            Include DATABASE_URL health status reporting and database Secret
+            references in the Kubernetes Deployment.
+
+        monitoringEnabled:
+          title: Enable Prometheus Metrics (/metrics)
+          type: boolean
+          default: true
+          description: >-
+            Expose prometheus-client HTTP and process metrics at /metrics and
+            annotate Pods for Prometheus scraping.
+
+    - title: Repository & Visibility
+      required:
+        - repoUrl
+        - repoVisibility
+      properties:
+        repoUrl:
+          title: GitHub Repository
+          type: string
+          description: Destination repository under your GitHub account.
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts:
+              - github.com
+            allowedOwners:
+              - tharunadhithyaa
+
+        repoVisibility:
+          title: Repository Visibility
+          type: string
+          default: private
+          enum:
+            - private
+            - public
+          enumNames:
+            - Private (recommended for DevHub sandbox)
+            - Public
+
+  steps:
+    - id: fetch-base
+      name: Render Python Microservice Skeleton
+      action: fetch:template
+      input:
+        url: ./content
+        templateFileExtension: true
+        trimBlocks: true
+        lstripBlocks: true
+        values:
+          name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
+          language: python
+          owner: ${{ parameters.owner }}
+          environment: ${{ parameters.environment }}
+          kubernetesNamespace: ${{ parameters.name }}-${{ 'dev' if parameters.environment == 'development' else 'testing' }}
+          databaseRequired: ${{ parameters.databaseRequired }}
+          monitoringEnabled: ${{ parameters.monitoringEnabled }}
+          repoSlug: ${{ parameters.repoUrl | projectSlug }}
+
+    - id: publish
+      name: Create and Push GitHub Repository
+      action: publish:github
+      input:
+        description: ${{ parameters.description }}
+        repoUrl: ${{ parameters.repoUrl }}
+        defaultBranch: main
+        repoVisibility: ${{ parameters.repoVisibility }}
+        protectDefaultBranch: false
+
+    - id: register
+      name: Register Service in DevHub Catalog
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps['publish'].output.repoContentsUrl }}
+        catalogInfoPath: /catalog-info.yaml
+
+    - id: notify
+      name: Notify Service Owner
+      action: notification:send
+      input:
+        recipients: entity
+        entityRefs:
+          - ${{ parameters.owner }}
+        title: "New Python microservice scaffolded: ${{ parameters.name }}"
+        info: >-
+          Repository ${{ parameters.repoUrl | projectSlug }} was created and
+          component ${{ parameters.name }} has been registered in DevHub.
+        link: ${{ steps['publish'].output.remoteUrl }}
+        severity: normal
+        scope: scaffolder
+        optional: true
+
+  output:
+    links:
+      - title: GitHub Repository
+        url: ${{ steps['publish'].output.remoteUrl }}
+      - title: Open in DevHub Catalog
+        icon: catalog
+        entityRef: ${{ steps['register'].output.entityRef }}

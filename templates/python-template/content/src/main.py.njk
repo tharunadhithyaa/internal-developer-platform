@@ -1,0 +1,175 @@
+"""FastAPI microservice entrypoint for ${{ values.name }}."""
+
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+import json
+import os
+import time
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+import uvicorn
+{% if values.monitoringEnabled %}
+from fastapi.responses import Response
+from prometheus_client import (
+    CONTENT_TYPE_LATEST,
+    CollectorRegistry,
+    Counter,
+    GCCollector,
+    Histogram,
+    ProcessCollector,
+    generate_latest,
+)
+{% endif %}
+
+SERVICE_NAME = "${{ values.name }}"
+SERVICE_DESCRIPTION = ${{ values.description | dump }}
+ENVIRONMENT = "${{ values.environment }}"
+DEFAULT_PORT = 8080
+MONITORING_ENABLED = ${{ "True" if values.monitoringEnabled else "False" }}
+DATABASE_REQUIRED = ${{ "True" if values.databaseRequired else "False" }}
+START_TIME = time.monotonic()
+
+
+def _log_event(level: str, event: str, **fields: Any) -> None:
+    payload = {
+        "level": level,
+        "event": event,
+        "service": SERVICE_NAME,
+        "environment": ENVIRONMENT,
+        **fields,
+    }
+    print(json.dumps(payload), flush=True)
+
+
+def build_health_payload() -> dict[str, Any]:
+    """Builds liveness/readiness health metadata without blocking external calls."""
+    payload: dict[str, Any] = {
+        "status": "ok",
+        "service": SERVICE_NAME,
+        "environment": ENVIRONMENT,
+        "uptimeSeconds": int(time.monotonic() - START_TIME),
+    }
+    if DATABASE_REQUIRED:
+        payload["database"] = {
+            "required": True,
+            "configured": bool(os.getenv("DATABASE_URL")),
+        }
+    return payload
+
+
+{% if values.monitoringEnabled %}
+def configure_metrics(app: FastAPI) -> None:
+    """Registers isolated Prometheus metrics and HTTP RED instrumentation."""
+    registry = CollectorRegistry()
+    ProcessCollector(registry=registry)
+    GCCollector(registry=registry)
+
+    http_requests_total = Counter(
+        "http_requests_total",
+        "Total count of HTTP requests handled by this microservice",
+        ["method", "route", "status_code"],
+        registry=registry,
+    )
+    http_request_duration_seconds = Histogram(
+        "http_request_duration_seconds",
+        "Duration of HTTP requests in seconds",
+        ["method", "route", "status_code"],
+        buckets=(0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5),
+        registry=registry,
+    )
+
+    @app.middleware("http")
+    async def record_http_metrics(request: Request, call_next: Any) -> Any:
+        started_at = time.perf_counter()
+        status_code = 500
+        try:
+            response = await call_next(request)
+            status_code = response.status_code
+            return response
+        finally:
+            route = request.scope.get("route")
+            route_label = getattr(route, "path", None) or request.url.path
+            elapsed = time.perf_counter() - started_at
+            labels = {
+                "method": request.method,
+                "route": route_label,
+                "status_code": str(status_code),
+            }
+            http_requests_total.labels(**labels).inc()
+            http_request_duration_seconds.labels(**labels).observe(elapsed)
+
+    @app.get("/metrics", include_in_schema=False)
+    def metrics() -> Response:
+        return Response(content=generate_latest(registry), media_type=CONTENT_TYPE_LATEST)
+
+
+{% endif %}
+def create_app() -> FastAPI:
+    """Creates a configured FastAPI application instance."""
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        _log_event("info", "server_started", port=int(os.getenv("PORT", str(DEFAULT_PORT))))
+        try:
+            yield
+        finally:
+            _log_event("info", "server_stopping")
+
+    app = FastAPI(
+        title=SERVICE_NAME,
+        description=SERVICE_DESCRIPTION,
+        version="0.1.0",
+        lifespan=lifespan,
+    )
+
+{% if values.monitoringEnabled %}
+    configure_metrics(app)
+
+{% endif %}
+    @app.get("/health")
+    def health() -> dict[str, Any]:
+        return build_health_payload()
+
+    @app.get("/")
+    def root() -> dict[str, Any]:
+        endpoints = ["/health", "/"]
+        if MONITORING_ENABLED:
+            endpoints.append("/metrics")
+        return {
+            "service": SERVICE_NAME,
+            "description": SERVICE_DESCRIPTION,
+            "language": "python",
+            "environment": ENVIRONMENT,
+            "endpoints": endpoints,
+        }
+
+    @app.exception_handler(404)
+    async def not_found_handler(request: Request, _exc: Exception) -> JSONResponse:
+        return JSONResponse(
+            status_code=404,
+            content={"error": "Not Found", "path": request.url.path},
+        )
+
+    @app.exception_handler(Exception)
+    async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSONResponse:
+        _log_event("error", "unhandled_exception", message=str(exc))
+        return JSONResponse(
+            status_code=500,
+            content={"error": "Internal Server Error"},
+        )
+
+    return app
+
+
+app = create_app()
+
+
+if __name__ == "__main__":
+    uvicorn.run(
+        app,
+        host="0.0.0.0",
+        port=int(os.getenv("PORT", str(DEFAULT_PORT))),
+    )
