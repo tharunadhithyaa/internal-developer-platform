@@ -84,12 +84,52 @@ spec:
               description: Healthy
       /api/v1/environments:
         get:
-          summary: List provisioned environments
+          summary: List provisioned environments and audit jobs
           responses:
             "200":
-              description: Environment list
+              description: Environment job list
         post:
-          summary: Request environment provisioning
+          summary: Request isolated K3s environment provisioning
           responses:
             "202":
-              description: Provisioning job queued
+              description: Provisioning job queued or completed
+            "409":
+              description: Concurrent lock active for target environment
+            "422":
+              description: Validation guardrail failure
+      /api/v1/environments/{job_id}:
+        get:
+          summary: Get status for a provisioning or teardown job
+          parameters:
+            - name: job_id
+              in: path
+              required: true
+              schema:
+                type: string
+          responses:
+            "200":
+              description: Job details
+            "404":
+              description: Job not found
+      /api/v1/environments/{application}/{environment}:
+        delete:
+          summary: Ownership-checked teardown of an active environment
+          parameters:
+            - name: application
+              in: path
+              required: true
+              schema:
+                type: string
+            - name: environment
+              in: path
+              required: true
+              schema:
+                type: string
+                enum: [development, testing]
+          responses:
+            "200":
+              description: Environment destroyed
+            "403":
+              description: Owner mismatch
+            "404":
+              description: Active environment not found

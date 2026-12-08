@@ -23,6 +23,8 @@ from prometheus_client import (
 import uvicorn
 
 from app.config import Settings, get_settings
+from app.routes.environments import router as environments_router
+from app.services.environment_service import EnvironmentService
 
 START_TIME = time.monotonic()
 
@@ -79,7 +81,11 @@ def _configure_metrics(app: FastAPI) -> None:
         return Response(content=generate_latest(registry), media_type=CONTENT_TYPE_LATEST)
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    environment_service: EnvironmentService | None = None,
+) -> FastAPI:
     """Creates and configures the DevHub Automation API FastAPI application."""
     resolved = settings or get_settings()
 
@@ -105,6 +111,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = resolved
+    app.state.environment_service = environment_service or EnvironmentService(resolved)
 
     app.add_middleware(
         CORSMiddleware,
@@ -114,6 +121,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     _configure_metrics(app)
+    app.include_router(environments_router)
 
     @app.get("/health", tags=["operations"])
     def health() -> dict[str, Any]:
@@ -132,14 +140,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "service": resolved.service_name,
             "version": resolved.service_version,
             "docsUrl": "/docs",
-            "endpoints": ["/health", "/metrics", "/openapi.json"],
+            "endpoints": ["/health", "/metrics", "/api/v1/environments", "/openapi.json"],
         }
 
     @app.exception_handler(404)
-    async def not_found_handler(request: Request, _exc: Exception) -> JSONResponse:
+    async def not_found_handler(request: Request, exc: Exception) -> JSONResponse:
         return JSONResponse(
             status_code=404,
-            content={"error": "Not Found", "path": request.url.path},
+            content={
+                "error": "Not Found",
+                "detail": getattr(exc, "detail", "Not Found"),
+                "path": request.url.path,
+            },
         )
 
     @app.exception_handler(Exception)
