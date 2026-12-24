@@ -66,7 +66,7 @@ All seven platform sections are accessible from the left **DevHub** sidebar:
    ```
 2. Wait until `http://localhost:7007/.backstage/health/v1/readiness` and `http://127.0.0.1:8000/health` both return `{"status":"ok"}`.
 3. Open **`http://localhost:3000/infrastructure`** in your browser.
-4. Inspect the live Automation API status badge (`terraformMode: dry-run` in Week 5, `hashicorp/terraform:1.17.2`), then submit a guarded request:
+4. Inspect the live Automation API status badge (`terraformMode: dry-run` by default, or `docker` when `TERRAFORM_MODE=docker` is enabled after running `kubectl apply -f kubernetes/rbac/` and `bash scripts/generate-devhub-kubeconfig.sh`), then submit a guarded request:
    - **Application:** `3–30` lowercase DNS characters (`^[a-z][a-z0-9-]{1,28}[a-z0-9]$`); reserved names (`argocd`, `civicpulse`, `default`, `devhub`, `kube-node-lease`, `kube-public`, `kube-system`, `monitoring`, `postgres`, `traefik`) are rejected (`422`).
    - **Environment:** `development` (`<app>-dev`) or `testing` (`<app>-testing`). `production` is blocked.
    - **Resource Profile:** `small` (`100m` / `128Mi`), `medium` (`250m` / `256Mi`), or `large` (`500m` / `512Mi`).
@@ -85,8 +85,9 @@ All seven platform sections are accessible from the left **DevHub** sidebar:
   bash scripts/verify-week3.sh
   bash scripts/verify-week4.sh --with-smoke
   bash scripts/verify-week5.sh --with-jest
+  bash scripts/verify-week6.sh
   ```
-  `verify-week3.sh` checks Week 3 OAuth, routing, ESLint, and Jest (`32/32` checks). `verify-week4.sh` verifies `GITHUB_TOKEN` scopes (`repo`, `workflow`), dual AJV/`jsonschema` guardrails (`scripts/validate-templates.mjs`), all Node.js/Python template files, live `/create` and Scaffolder API actions (`47/47` checks, or `49/49` with `--with-smoke` live tests). `verify-week5.sh` checks all `automation-api` files, bytecode compilation, 59 `pytest` guardrail/lock/contract tests, Backstage proxy/OpenAPI config, `tsc --noEmit`, ESLint, Portal Jest tests (`--with-jest`), and live `:8000` / `:7007` / `:3000/infrastructure` checks (`41/41` default, or `42/42` with `--with-jest`).
+  `verify-week3.sh` checks Week 3 OAuth, routing, ESLint, and Jest (`32/32` checks). `verify-week4.sh` verifies `GITHUB_TOKEN` scopes (`repo`, `workflow`), dual AJV/`jsonschema` guardrails (`scripts/validate-templates.mjs`), all Node.js/Python template files, live `/create` and Scaffolder API actions (`47/47` checks, or `49/49` with `--with-smoke` live tests). `verify-week5.sh` checks all `automation-api` files, bytecode compilation, `pytest` guardrail/lock/contract tests, Backstage proxy/OpenAPI config, `tsc --noEmit`, ESLint, Portal Jest tests (`--with-jest`), and live `:8000` / `:7007` / `:3000/infrastructure` checks (`41/41` default, or `42/42` with `--with-jest`). `verify-week6.sh` validates all 4 HCL modules and `development`/`testing` roots via `hashicorp/terraform:1.17.2`, RBAC `auth can-i` bounds, `63` `pytest` checks, and an isolated live K3s provision/destroy smoke run (`49/49` checks).
 
 ---
 
@@ -96,6 +97,7 @@ All seven platform sections are accessible from the left **DevHub** sidebar:
 | :--- | :--- |
 | **`AuthConnectionError: Auth refresh request failed. TypeError: Failed to fetch` on `http://localhost:3000`** | Frontend `:3000` becomes ready 60–120 seconds before backend `:7007` finishes Postgres/plugin startup, or `devhub-postgres` is stopped, or `127.0.0.1:3000` was used instead of `localhost:3000`. Wait until `http://localhost:7007/.backstage/health/v1/readiness` returns `{"status":"ok"}`, always browse `http://localhost:3000`, and hard-refresh (`Ctrl+F5`). |
 | **`Automation API unreachable` on `/infrastructure` or `:8000` checks fail** | Ensure Tab 2 is running `bash scripts/start-automation-api.sh` and `http://127.0.0.1:8000/health` returns `200 OK`. Requests from Backstage `/infrastructure` route through `/api/proxy/automation-api` on `:7007`, so `:7007` must also be ready. |
+| **Live `TERRAFORM_MODE=docker` apply fails with kubeconfig or `401` error** | Run `kubectl apply -f kubernetes/rbac/` once, refresh your scoped token via `bash scripts/generate-devhub-kubeconfig.sh`, and confirm Tab 2 was started with `TERRAFORM_MODE=docker` (checking `.env` does not override it back to `dry-run`). |
 | **GitHub OAuth `404` on `/login/oauth/authorize`** | Verify the app is registered under GitHub **Settings → Developer settings → OAuth Apps** (not *GitHub Apps*), callback URL is `http://localhost:7007/api/auth/github/handler/frame`, and `AUTH_GITHUB_CLIENT_ID` in `.env` has exact 20-character `Ov23li...` format with no leftover placeholder prefix or CRLF. |
 | **Scaffolder `publish:github` fails with `401` / `403` / `404`** | Ensure root `.env` defines a non-placeholder `GITHUB_TOKEN` with `repo` and `workflow` scopes (needed to push `.github/workflows/ci.yaml`), verify the target repository does not already exist on GitHub, and keep `protectDefaultBranch: false` for private personal repositories. |
 | **Unrendered `.njk` / IDE Python errors in `templates/python-template/`** | Python skeleton templates intentionally use `.njk` suffixes (`src/main.py.njk`, `tests/test_main.py.njk`) and `templateFileExtension: true` on `fetch:template` so Pylance does not misparse template syntax while Backstage strips `.njk` during generation. |

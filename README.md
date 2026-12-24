@@ -35,7 +35,8 @@ See [docs/architecture.md](docs/architecture.md) for component contracts, cluste
 - **[Local Installation & Troubleshooting Guide](docs/installation.md)** — Pinned versions, `.wslconfig` tuning, `.env` setup, GitHub OAuth setup, PostgreSQL 18 Compose, `port-forward` commands, and screenshot checkpoints.
 - **[Portal User Guide](docs/user-guide.md)** — Signing in with GitHub OAuth, scaffolding templates (`/create`), provisioning guarded environments (`/infrastructure`), and troubleshooting tips.
 - **[Automation API Guide](automation-api/README.md)** — FastAPI REST contract, Pydantic input/ownership guardrails, `fcntl` state locking, and Terraform dry-run/Docker runner setup.
-- **Verification scripts:** Run `node scripts/validate-templates.mjs` and `bash scripts/verify-week1.sh`, `verify-week2.sh`, `verify-week3.sh`, `verify-week4.sh`, or `verify-week5.sh` inside WSL2 Ubuntu from the repo root.
+- **[Terraform Modules Guide](terraform/README.md)** & **[Kubernetes RBAC Guide](kubernetes/README.md)** — Isolated `development`/`testing` HCL compositions, `ResourceQuota`/`LimitRange`/`NetworkPolicy` modules, least-privilege ServiceAccounts, and scoped kubeconfig generation.
+- **Verification scripts:** Run `node scripts/validate-templates.mjs` and `bash scripts/verify-week1.sh` through `verify-week6.sh` inside WSL2 Ubuntu from the repo root.
 
 ## Pinned Baseline Stack
 
@@ -67,4 +68,5 @@ See [docs/architecture.md](docs/architecture.md) for component contracts, cluste
 - **Week 3 — GitHub OAuth + Portal Branding:** Complete (`32/32` checks verified via `scripts/verify-week3.sh`, tagged `v0.3.0-week3`)
 - **Week 4 — Golden-Path Scaffolder Templates (Node.js & Python):** Complete (`47/47` checks via `scripts/verify-week4.sh`, `49/49` with `--with-smoke`, tagged `v0.4.0-week4`)
 - **Week 5 — FastAPI Automation API & Provisioning Guardrails:** Complete (`59` pytest tests, `41/41` checks via `scripts/verify-week5.sh` / `42/42` with `--with-jest`, tagged `v0.5.0-week5`)
-- **Weeks 6–10 — Terraform Modules, Argo CD GitOps, Monitoring, Hardening:** Next (`Week 6` Containerized Terraform K3s modules & scoped RBAC)
+- **Week 6 — Terraform Kubernetes Modules & Scoped RBAC:** Complete (`49/49` checks via `scripts/verify-week6.sh`, `63` pytest tests, `9` native `terraform test` checks, live K3s provision/destroy verified, tagged `v0.6.0-week6`)
+- **Weeks 7–10 — Argo CD GitOps, Monitoring Dashboards, End-to-End Hardening:** Next (`Week 7` Argo CD GitOps repository, `AppProject`, Kustomize overlays & App-of-Apps sync)

@@ -137,6 +137,27 @@ Inside both repositories on `/mnt/d`, `git config core.fileMode false` prevents 
    bash scripts/verify-week5.sh --with-jest
    ```
 
+### Terraform Kubernetes Modules & Least-Privilege RBAC (Week 6)
+
+1. Apply DevHub control-plane namespace (`devhub`) and scoped RBAC (`devhub-provisioner`, `devhub-k8s-viewer`) to K3s:
+   ```bash
+   cd /mnt/d/Project/DevHub/internal-developer-platform
+   kubectl apply -f kubernetes/rbac/
+   ```
+2. Generate a short-lived gitignored kubeconfig (`devhub-provisioner.kubeconfig`, `24h` default TTL):
+   ```bash
+   bash scripts/generate-devhub-kubeconfig.sh
+   ```
+3. To execute live K3s Terraform operations from Tab 2 (when `.env` does not force `TERRAFORM_MODE=dry-run`):
+   ```bash
+   TERRAFORM_MODE=docker bash scripts/start-automation-api.sh
+   ```
+   `TerraformRunner` automatically mounts `terraform/` cleanly for `../../modules/*`, isolates state per namespace (`-state=/state/<namespace>.tfstate`), mounts `devhub-provisioner.kubeconfig` `:ro` via `KUBE_CONFIG_PATH`, and relays loopback K3s API connections safely inside WSL2 Docker Desktop.
+4. Run the full Week 6 verification gate (`49/49` checks covering HCL `fmt`/`validate`/`test`, RBAC `auth can-i` bounds, `63` pytest checks, and an isolated live `TERRAFORM_MODE=docker` provision/destroy smoke test on K3s):
+   ```bash
+   bash scripts/verify-week6.sh
+   ```
+
 ## 6. Accessing Existing Argo CD & Grafana (`port-forward`)
 
 - **Argo CD UI / CLI:**
