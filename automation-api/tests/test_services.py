@@ -133,6 +133,7 @@ def test_docker_runner_mounts_kubeconfig_ro_and_isolates_state_per_namespace(tmp
     test_destroy = recorded_cmds[3]
 
     assert f"{kubeconfig_file.resolve()}:/kubeconfig/config:ro" in dev_apply
+    assert "KUBE_CONFIG_PATH=/kubeconfig/config" in dev_apply
     assert "KUBECONFIG=/kubeconfig/config" in dev_apply
     assert "--add-host" not in dev_apply
     assert "-state=/state/orders-api-dev.tfstate" in dev_apply

@@ -246,6 +246,8 @@ class TerraformRunner:
                     "-v",
                     f"{kubeconfig_path.resolve()}:/kubeconfig/config:ro",
                     "-e",
+                    "KUBE_CONFIG_PATH=/kubeconfig/config",
+                    "-e",
                     "KUBECONFIG=/kubeconfig/config",
                 ]
             )
