@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: devhub
+  labels:
+    app.kubernetes.io/part-of: devhub
+    app.kubernetes.io/managed-by: kubectl
+    devhub.io/control-plane: "true"
+  annotations:
+    devhub.io/purpose: "DevHub control-plane ServiceAccounts (never used for tenant application workloads)"

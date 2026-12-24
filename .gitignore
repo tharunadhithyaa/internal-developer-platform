@@ -6,6 +6,7 @@ app-config.local.yaml
 *.pem
 *.key
 *kubeconfig*
+!scripts/generate-devhub-kubeconfig.sh
 kubeconfig
 
 # Node.js / Backstage build & dependency artifacts
