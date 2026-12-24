@@ -1,0 +1,10 @@
+application      = "orders-api"
+environment      = "testing"
+namespace        = "orders-api-testing"
+owner            = "group:default/backend-developers"
+resource_profile = "medium"
+cpu_request      = "250m"
+memory_request   = "256Mi"
+cpu_limit        = "500m"
+memory_limit     = "512Mi"
+max_pods         = 6
