@@ -33,8 +33,9 @@ See [docs/architecture.md](docs/architecture.md) for component contracts, cluste
 
 - **[Architecture & Isolation Rules](docs/architecture.md)** — Component contracts, security guardrails, and shared cluster boundaries.
 - **[Local Installation & Troubleshooting Guide](docs/installation.md)** — Pinned versions, `.wslconfig` tuning, `.env` setup, GitHub OAuth setup, PostgreSQL 18 Compose, `port-forward` commands, and screenshot checkpoints.
-- **[Portal User Guide](docs/user-guide.md)** — Signing in with GitHub OAuth, navigating all 7 Module 1 portal workspaces, and troubleshooting tips.
-- **Verification scripts:** Run `node scripts/validate-templates.mjs` and `bash scripts/verify-week1.sh`, `verify-week2.sh`, `verify-week3.sh`, or `verify-week4.sh` inside WSL2 Ubuntu from the repo root.
+- **[Portal User Guide](docs/user-guide.md)** — Signing in with GitHub OAuth, scaffolding templates (`/create`), provisioning guarded environments (`/infrastructure`), and troubleshooting tips.
+- **[Automation API Guide](automation-api/README.md)** — FastAPI REST contract, Pydantic input/ownership guardrails, `fcntl` state locking, and Terraform dry-run/Docker runner setup.
+- **Verification scripts:** Run `node scripts/validate-templates.mjs` and `bash scripts/verify-week1.sh`, `verify-week2.sh`, `verify-week3.sh`, `verify-week4.sh`, or `verify-week5.sh` inside WSL2 Ubuntu from the repo root.
 
 ## Pinned Baseline Stack
 
@@ -65,4 +66,5 @@ See [docs/architecture.md](docs/architecture.md) for component contracts, cluste
 - **Week 2 — Backstage + PostgreSQL + Catalog Foundation:** Complete (`31/31` checks verified via `scripts/verify-week2.sh`, tagged `v0.2.0-week2`)
 - **Week 3 — GitHub OAuth + Portal Branding:** Complete (`32/32` checks verified via `scripts/verify-week3.sh`, tagged `v0.3.0-week3`)
 - **Week 4 — Golden-Path Scaffolder Templates (Node.js & Python):** Complete (`47/47` checks via `scripts/verify-week4.sh`, `49/49` with `--with-smoke`, tagged `v0.4.0-week4`)
-- **Weeks 5–10 — FastAPI Automation API, Terraform Modules, Argo CD GitOps, Monitoring, Hardening:** Next (`Week 5` FastAPI Automation API & guardrails)
+- **Week 5 — FastAPI Automation API & Provisioning Guardrails:** Complete (`59` pytest tests, `41/41` checks via `scripts/verify-week5.sh` / `42/42` with `--with-jest`, tagged `v0.5.0-week5`)
+- **Weeks 6–10 — Terraform Modules, Argo CD GitOps, Monitoring, Hardening:** Next (`Week 6` Containerized Terraform K3s modules & scoped RBAC)

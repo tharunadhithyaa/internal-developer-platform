@@ -117,6 +117,26 @@ Inside both repositories on `/mnt/d`, `git config core.fileMode false` prevents 
    bash scripts/verify-week4.sh --with-smoke
    ```
 
+### FastAPI Automation API Setup & Backstage Proxy (Week 5)
+
+1. Create the isolated Python virtualenv inside `automation-api/` (uses Python `3.14.4` without polluting system Python):
+   ```bash
+   cd /mnt/d/Project/DevHub/internal-developer-platform/automation-api
+   python3 -m venv .venv
+   .venv/bin/pip install -r requirements-dev.txt
+   ```
+2. Non-secret defaults (`AUTOMATION_API_HOST=127.0.0.1`, `AUTOMATION_API_PORT=8000`, `TERRAFORM_IMAGE=hashicorp/terraform:1.17.2`, `TERRAFORM_MODE=dry-run`) are documented in `.env.example` and loaded via Pydantic `Settings` (`automation-api/app/config.py`).
+3. Start the Automation API in a second WSL terminal alongside Backstage (`Tab 1`):
+   ```bash
+   cd /mnt/d/Project/DevHub/internal-developer-platform
+   bash scripts/start-automation-api.sh
+   ```
+4. With Backstage (`Tab 1`) and the Automation API (`Tab 2`) running, run the Week 5 verification suite (`41/41` default checks or `42/42` with `--with-jest`):
+   ```bash
+   cd /mnt/d/Project/DevHub/internal-developer-platform
+   bash scripts/verify-week5.sh --with-jest
+   ```
+
 ## 6. Accessing Existing Argo CD & Grafana (`port-forward`)
 
 - **Argo CD UI / CLI:**
