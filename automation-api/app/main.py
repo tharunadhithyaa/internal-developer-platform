@@ -143,6 +143,11 @@ def create_app(
             "endpoints": ["/health", "/metrics", "/api/v1/environments", "/openapi.json"],
         }
 
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> Response:
+        """Handles browser-tab favicon requests cleanly on the headless JSON API."""
+        return Response(status_code=204)
+
     @app.exception_handler(404)
     async def not_found_handler(request: Request, exc: Exception) -> JSONResponse:
         return JSONResponse(

@@ -61,6 +61,15 @@ def test_metrics_exposes_prometheus_format(tmp_path: Path) -> None:
     assert "http_requests_total" in response.text
 
 
+def test_favicon_returns_no_content(tmp_path: Path) -> None:
+    settings = Settings(_env_file=None, devhub_lock_dir=str(tmp_path / "locks"))
+    with TestClient(create_app(settings)) as client:
+        response = client.get("/favicon.ico")
+
+    assert response.status_code == 204
+    assert response.content == b""
+
+
 def test_unknown_route_returns_404_json(tmp_path: Path) -> None:
     settings = Settings(_env_file=None, devhub_lock_dir=str(tmp_path / "locks"))
     with TestClient(create_app(settings)) as client:
