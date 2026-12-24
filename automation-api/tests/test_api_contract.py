@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import re
 import threading
 
 from fastapi.testclient import TestClient
@@ -15,7 +16,7 @@ from app.security.guardrails import RESERVED_NAMES
 from app.services.environment_service import EnvironmentService
 from app.services.job_store import JobStore
 from app.services.lock_manager import LockManager
-from app.services.terraform_runner import TerraformExecutionResult, TerraformRunner
+from app.services.terraform_runner import ALLOWED_TF_VAR_KEYS, TerraformExecutionResult, TerraformRunner
 
 
 def _make_settings(tmp_path: Path) -> Settings:
@@ -159,3 +160,11 @@ def test_unhandled_exceptions_and_public_endpoints_do_not_leak_secrets(tmp_path:
             text = client.get(ep).text
             for sensitive in ("POSTGRES_PASSWORD", "GITHUB_TOKEN", "AUTH_GITHUB_CLIENT_SECRET"):
                 assert sensitive not in text
+
+
+def test_terraform_var_keys_match_hcl_environments() -> None:
+    expected_keys = set(ALLOWED_TF_VAR_KEYS)
+    for env in ("development", "testing"):
+        variables_tf = (REPO_ROOT / "terraform" / "environments" / env / "variables.tf").read_text(encoding="utf-8")
+        declared_vars = set(re.findall(r'^variable\s+"([^"]+)"\s+\{', variables_tf, flags=re.MULTILINE))
+        assert declared_vars == expected_keys

@@ -15,12 +15,19 @@ from app.services.lock_manager import EnvironmentLockedError, LockManager
 from app.services.terraform_runner import TerraformRunner
 
 
-def _make_settings(tmp_path: Path, *, mode: str = "dry-run") -> Settings:
+def _make_settings(
+    tmp_path: Path,
+    *,
+    mode: str = "dry-run",
+    kubeconfig: str = "",
+) -> Settings:
     return Settings(
         _env_file=None,
         terraform_mode=mode,  # type: ignore[arg-type]
         devhub_lock_dir=str(tmp_path / "locks"),
         devhub_state_db=str(tmp_path / "state.db"),
+        devhub_terraform_state_dir=str(tmp_path / "tf-state"),
+        devhub_kubeconfig=kubeconfig,
     )
 
 
@@ -84,10 +91,118 @@ def test_terraform_runner_dry_run_and_docker_command(tmp_path: Path) -> None:
     assert docker_res.mode == "docker"
     assert len(recorded_cmds) == 2
     assert recorded_cmds[0][0:3] == ["docker", "run", "--rm"]
+    assert f"{tf_root.resolve()}:/workspace:rw" in recorded_cmds[0]
+    assert "/workspace/environments/development" in recorded_cmds[0]
+    assert "TF_DATA_DIR=/state/.terraform/development" in recorded_cmds[0]
     assert "hashicorp/terraform:1.17.2" in recorded_cmds[1]
     assert "--security-opt" in recorded_cmds[1]
     assert "apply" in recorded_cmds[1]
+    assert "-state=/state/orders-api-dev.tfstate" in recorded_cmds[1]
     assert "application=orders-api" in recorded_cmds[1]
+
+
+def test_docker_runner_mounts_kubeconfig_ro_and_isolates_state_per_namespace(tmp_path: Path) -> None:
+    tf_root = tmp_path / "terraform"
+    for env in ("development", "testing"):
+        env_dir = tf_root / "environments" / env
+        env_dir.mkdir(parents=True)
+        (env_dir / "main.tf").write_text("# env", encoding="utf-8")
+
+    kubeconfig_file = tmp_path / "direct.kubeconfig"
+    kubeconfig_file.write_text(
+        "apiVersion: v1\nkind: Config\nclusters:\n  - name: k3s\n    cluster:\n      server: https://10.43.0.1:6443\n",
+        encoding="utf-8",
+    )
+
+    recorded_cmds: list[list[str]] = []
+
+    def fake_exec(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+        recorded_cmds.append(cmd)
+        return subprocess.CompletedProcess(args=cmd, returncode=0, stdout="ok", stderr="")
+
+    settings = _make_settings(tmp_path, mode="docker", kubeconfig=str(kubeconfig_file))
+    runner = TerraformRunner(settings, terraform_root=tf_root, executor=fake_exec)
+
+    dev_vars = _sample_request(application="orders-api", environment="development").to_terraform_vars()
+    test_vars = _sample_request(application="billing-api", environment="testing").to_terraform_vars()
+
+    assert runner.execute("provision", dev_vars).succeeded is True
+    assert runner.execute("destroy", test_vars).succeeded is True
+
+    dev_apply = recorded_cmds[1]
+    test_destroy = recorded_cmds[3]
+
+    assert f"{kubeconfig_file.resolve()}:/kubeconfig/config:ro" in dev_apply
+    assert "KUBECONFIG=/kubeconfig/config" in dev_apply
+    assert "--add-host" not in dev_apply
+    assert "-state=/state/orders-api-dev.tfstate" in dev_apply
+    assert "/workspace/environments/development" in dev_apply
+
+    assert "destroy" in test_destroy
+    assert "-state=/state/billing-api-testing.tfstate" in test_destroy
+    assert "/workspace/environments/testing" in test_destroy
+    assert "TF_DATA_DIR=/state/.terraform/testing" in test_destroy
+
+
+def test_docker_runner_loopback_kubeconfig_bridge_and_cleanup_on_error(tmp_path: Path) -> None:
+    tf_root = tmp_path / "terraform"
+    env_dir = tf_root / "environments" / "development"
+    env_dir.mkdir(parents=True)
+    (env_dir / "main.tf").write_text("# env", encoding="utf-8")
+
+    kubeconfig_file = tmp_path / "loopback.kubeconfig"
+    kubeconfig_file.write_text(
+        "apiVersion: v1\nkind: Config\nclusters:\n  - name: devhub-k3s\n    cluster:\n      certificate-authority-data: Q0E=\n      server: https://127.0.0.1:6443\nusers:\n  - name: devhub-provisioner\n    user:\n      token: dummy-token\n",
+        encoding="utf-8",
+    )
+
+    seen_mounted_kubeconfig: dict[str, str] = {}
+
+    def failing_after_inspect_exec(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+        assert "--add-host" in cmd and "kubernetes:host-gateway" in cmd
+        mount_arg = next(arg for arg in cmd if arg.endswith(":/kubeconfig/config:ro"))
+        mounted_path = Path(mount_arg.split(":/kubeconfig/config:ro", 1)[0])
+        seen_mounted_kubeconfig["path"] = str(mounted_path)
+        seen_mounted_kubeconfig["content"] = mounted_path.read_text(encoding="utf-8")
+        raise RuntimeError("simulated docker failure")
+
+    settings = _make_settings(tmp_path, mode="docker", kubeconfig=str(kubeconfig_file))
+    runner = TerraformRunner(settings, terraform_root=tf_root, executor=failing_after_inspect_exec)
+    tf_vars = _sample_request().to_terraform_vars()
+
+    with pytest.raises(RuntimeError, match="simulated docker failure"):
+        runner.execute("provision", tf_vars)
+
+    assert "https://kubernetes:" in seen_mounted_kubeconfig["content"]
+    assert "127.0.0.1:6443" not in seen_mounted_kubeconfig["content"]
+    assert not Path(seen_mounted_kubeconfig["path"]).exists()
+
+
+def test_docker_runner_kubeconfig_validation_rejects_missing_or_malformed(tmp_path: Path) -> None:
+    tf_root = tmp_path / "terraform"
+    env_dir = tf_root / "environments" / "development"
+    env_dir.mkdir(parents=True)
+    (env_dir / "main.tf").write_text("# env", encoding="utf-8")
+
+    called = False
+
+    def should_not_run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+        nonlocal called
+        called = True
+        return subprocess.CompletedProcess(args=cmd, returncode=0)
+
+    missing_cfg = _make_settings(tmp_path, mode="docker", kubeconfig=str(tmp_path / "does-not-exist.kubeconfig"))
+    tf_vars = _sample_request().to_terraform_vars()
+    with pytest.raises(RuntimeError, match="DEVHUB_KUBECONFIG not found"):
+        TerraformRunner(missing_cfg, terraform_root=tf_root, executor=should_not_run).execute("provision", tf_vars)
+
+    bad_file = tmp_path / "bad.kubeconfig"
+    bad_file.write_text("just: [unclosed", encoding="utf-8")
+    bad_cfg = _make_settings(tmp_path, mode="docker", kubeconfig=str(bad_file))
+    with pytest.raises(RuntimeError, match="Invalid YAML in DEVHUB_KUBECONFIG"):
+        TerraformRunner(bad_cfg, terraform_root=tf_root, executor=should_not_run).execute("provision", tf_vars)
+
+    assert called is False
 
 
 def test_environment_service_lifecycle_and_ownership_guardrails(tmp_path: Path) -> None:

@@ -22,6 +22,10 @@ def _default_state_db() -> str:
     return str(Path(tempfile.gettempdir()) / "devhub-automation-state.db")
 
 
+def _default_tf_state_dir() -> str:
+    return str(Path(tempfile.gettempdir()) / "devhub-tf-state")
+
+
 class Settings(BaseSettings):
     """Typed non-secret configuration loaded from environment or repo `.env`."""
 
@@ -39,6 +43,9 @@ class Settings(BaseSettings):
     terraform_mode: Literal["dry-run", "docker"] = Field(default="dry-run")
     devhub_lock_dir: str = Field(default_factory=_default_lock_dir)
     devhub_state_db: str = Field(default_factory=_default_state_db)
+    devhub_terraform_state_dir: str = Field(default_factory=_default_tf_state_dir)
+    devhub_kubeconfig: str = Field(default="")
+    terraform_docker_host_bridge: bool = Field(default=True)
     allowed_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
 
 
